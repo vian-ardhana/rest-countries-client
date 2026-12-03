@@ -1,0 +1,1 @@
+console.log("Modul detail siap dikembangkan.");

@@ -1,0 +1,1 @@
+console.log("Modul katalog siap dikembangkan.");

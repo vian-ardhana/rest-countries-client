@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eksplorasi Negara & Geografi</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <a href="index.html">GeoExplorer</a>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <input type="text" id="search-input" placeholder="Cari nama negara..." />
+      <select id="region-filter">
+        <option value="">Semua Benua</option>
+        <option value="Africa">Africa</option>
+        <option value="Americas">Americas</option>
+        <option value="Asia">Asia</option>
+        <option value="Europe">Europe</option>
+        <option value="Oceania">Oceania</option>
+      </select>
+    </section>
+
+    <section id="countries-grid" class="grid-container">
+      <p>Memuat kerangka daftar negara...</p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
