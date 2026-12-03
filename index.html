@@ -13,7 +13,7 @@
 
   <main class="container">
     <section class="controls">
-      <input type="text" id="search-input" placeholder="Cari nama negara..." />
+      <input type="text" id="search-input" placeholder="Cari nama negara (contoh: Indonesia, Japan)..." />
       <select id="region-filter">
         <option value="">Semua Benua</option>
         <option value="Africa">Africa</option>
@@ -24,9 +24,9 @@
       </select>
     </section>
 
-    <section id="countries-grid" class="grid-container">
-      <p>Memuat kerangka daftar negara...</p>
-    </section>
+    <p id="country-count" class="status-text">Memuat data negara...</p>
+
+    <section id="countries-grid" class="grid-container"></section>
   </main>
 
   <script src="js/api.js"></script>
