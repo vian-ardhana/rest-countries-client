@@ -6,6 +6,7 @@ const API_URL = '/api/countries';
 
 const resultsEl = document.getElementById('results');
 const statusEl = document.getElementById('status');
+const statsEl = document.getElementById('stats');
 const searchForm = document.getElementById('searchForm');
 const searchInput = document.getElementById('searchInput');
 const resetBtn = document.getElementById('resetBtn');
@@ -29,15 +30,65 @@ async function search(keyword) {
     if (!Array.isArray(data) || data.length === 0) {
       resultsEl.innerHTML = '<p class="empty">Negara tidak ditemukan.</p>';
       statusEl.textContent = 'Menampilkan 0 dari 0 negara ditemukan.';
+      await loadStats();
       return;
     }
 
     const toShow = data;
     render(toShow);
     statusEl.textContent = `Menampilkan ${toShow.length} dari ${data.length} negara ditemukan.`;
+    await loadStats();
   } catch (error) {
     resultsEl.innerHTML = '<p class="empty">Negara tidak ditemukan atau terjadi kesalahan.</p>';
     statusEl.textContent = `Gagal memuat data: ${error.message}`;
+    await loadStats();
+  }
+}
+
+function renderStats(stats) {
+  if (!statsEl) return;
+
+  if (!stats || !stats.totalCountries) {
+    statsEl.innerHTML = '<p class="empty">Statistik belum tersedia.</p>';
+    return;
+  }
+
+  const fmt = (n) => (Number.isFinite(Number(n)) ? Number(n).toLocaleString('id-ID') : '-');
+  const largest = stats.largestCountry
+    ? `${escapeHtml(stats.largestCountry.name)} (${fmt(stats.largestCountry.population)})`
+    : '-';
+  const smallest = stats.smallestCountry
+    ? `${escapeHtml(stats.smallestCountry.name)} (${fmt(stats.smallestCountry.population)})`
+    : '-';
+  const regions = stats.regionCounts && typeof stats.regionCounts === 'object'
+    ? Object.entries(stats.regionCounts)
+        .map(([region, count]) => `${escapeHtml(region)}: ${fmt(count)}`)
+        .join(' · ')
+    : '-';
+
+  statsEl.innerHTML = `
+    <div class="stats-grid">
+      <div><strong>Total Negara</strong><span>${fmt(stats.totalCountries)}</span></div>
+      <div><strong>Total Populasi</strong><span>${fmt(stats.totalPopulation)}</span></div>
+      <div><strong>Rata-rata Populasi</strong><span>${fmt(Math.round(stats.averagePopulation || 0))}</span></div>
+      <div><strong>Terbesar</strong><span>${largest}</span></div>
+      <div><strong>Terkecil</strong><span>${smallest}</span></div>
+    </div>
+    <p class="stats-regions">Wilayah: ${regions}</p>
+  `;
+}
+
+async function loadStats() {
+  if (!statsEl) return;
+  try {
+    const response = await fetch('/api/countries/stats');
+    if (!response.ok) {
+      throw new Error(`status ${response.status}`);
+    }
+    const stats = await response.json();
+    renderStats(stats);
+  } catch {
+    renderStats(null);
   }
 }
 

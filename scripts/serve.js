@@ -7,9 +7,11 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { getAllCountries, getCountryByName } = require('../src/restClient');
+const { calculateCountryStats } = require('../src/statsCalculator');
 
 const PORT = process.env.PORT || 5500;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+let latestCountries = [];
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -29,11 +31,21 @@ const server = http.createServer(async (req, res) => {
   const requestUrl = new URL(req.url, `http://localhost:${PORT}`);
   const urlPath = requestUrl.pathname;
 
+  if (urlPath === '/api/countries/stats') {
+  const stats = calculateCountryStats(latestCountries);
+  sendJson(res, 200, stats);
+  return;
+}
   if (urlPath === '/api/countries') {
     const query = (requestUrl.searchParams.get('q') || '').trim();
     try {
       const data = query ? await getCountryByName(query) : await getAllCountries();
-      sendJson(res, 200, data);
+
+if (Array.isArray(data)) {
+  latestCountries = data;
+}
+
+sendJson(res, 200, data);
     } catch (err) {
       const match = err.message && err.message.match(/status:\s*(\d{3})/);
       const status = match ? Number(match[1]) : 500;
