@@ -8,7 +8,7 @@ Tugas Besar &mdash; REST Client Sederhana untuk menampilkan data negara dari **O
 ## a. Nama Project dan Repository GitHub
 
 - **Nama project:** `rest-countries-client`
-- **Repository GitHub:** `https://github.com/<username-atau-organisasi>/rest-countries-client`
+- **Repository GitHub:** `https://github.com/vian-ardhana/rest-countries-client`
   *(ganti dengan URL repository asli setelah di-push)*
 
 **Anggota Kelompok**
