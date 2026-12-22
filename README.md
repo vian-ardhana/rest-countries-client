@@ -13,11 +13,11 @@ Tugas Besar &mdash; REST Client Sederhana untuk menampilkan data negara dari **O
 
 **Anggota Kelompok**
 
-| Nama | Peran | NIM |
-|---|---|---|
-| _Vian Ardhana_ | Maintainer (Ketua Tim) | _2413030114_ |
-| _Satria Kharisma_ | Developer | _2413030091_ |
 
+| Nama Lengkap | NPM | GitHub | Peran |
+| :--- | :--- | :--- | :--- |
+| Vian Ardhana | 2413030114 | @vian-ardhana | Maintainer (Ketua Tim) |
+| Satria Kharisma A. S. | 2413030091 | @satriasaputra2733-ind | Developer |
 
 ---
 
