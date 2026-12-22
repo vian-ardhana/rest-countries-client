@@ -75,11 +75,25 @@ async function fetchFromApi(path) {
 /**
  * Mengambil daftar semua negara (field dibatasi agar response ringan).
  * @param {string[]} fields
+ * @param {{ limit?: number, offset?: number }} [options]
  * @returns {Promise<Array<Object>>}
  */
-async function getAllCountries(fields = ['name', 'capital', 'region', 'population', 'flags']) {
+async function getAllCountries(fields = ['name', 'capital', 'region', 'population', 'flags'], options = {}) {
+  const { limit = 100, offset = 0 } = options;
   const mappedFields = mapFields(fields);
-  const query = mappedFields.length > 0 ? `?response_fields=${mappedFields.join(',')}` : '';
+  const queryParts = [];
+
+  if (mappedFields.length > 0) {
+    queryParts.push(`response_fields=${mappedFields.join(',')}`);
+  }
+  if (Number.isInteger(limit) && limit > 0) {
+    queryParts.push(`limit=${limit}`);
+  }
+  if (Number.isInteger(offset) && offset > 0) {
+    queryParts.push(`offset=${offset}`);
+  }
+
+  const query = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
   const response = await fetchFromApi(query);
 
   if (!response.ok) {
@@ -95,7 +109,6 @@ async function getAllCountries(fields = ['name', 'capital', 'region', 'populatio
 
   return objects.map(normalizeCountry);
 }
-
 /**
  * Mencari negara berdasarkan nama (partial match, case-insensitive).
  * @param {string} name

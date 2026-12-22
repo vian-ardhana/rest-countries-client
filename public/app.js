@@ -32,7 +32,7 @@ async function search(keyword) {
       return;
     }
 
-    const toShow = keyword ? data : data.slice(0, 12);
+    const toShow = data;
     render(toShow);
     statusEl.textContent = `Menampilkan ${toShow.length} dari ${data.length} negara ditemukan.`;
   } catch (error) {
