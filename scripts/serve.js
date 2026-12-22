@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { getAllCountries, getCountryByName } = require('../src/restClient');
 const { calculateCountryStats } = require('../src/statsCalculator');
+const { countriesToCsv } = require('../src/csvExporter');
 
 const PORT = process.env.PORT || 5500;
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -32,20 +33,31 @@ const server = http.createServer(async (req, res) => {
   const urlPath = requestUrl.pathname;
 
   if (urlPath === '/api/countries/stats') {
-  const stats = calculateCountryStats(latestCountries);
-  sendJson(res, 200, stats);
-  return;
-}
+    const stats = calculateCountryStats(latestCountries);
+    sendJson(res, 200, stats);
+    return;
+  }
+
+  if (urlPath === '/api/countries/export') {
+    const csv = countriesToCsv(latestCountries);
+    res.writeHead(200, {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="daftar-negara.csv"',
+    });
+    res.end(csv);
+    return;
+  }
+
   if (urlPath === '/api/countries') {
     const query = (requestUrl.searchParams.get('q') || '').trim();
     try {
       const data = query ? await getCountryByName(query) : await getAllCountries();
 
-if (Array.isArray(data)) {
-  latestCountries = data;
-}
+      if (Array.isArray(data)) {
+        latestCountries = data;
+      }
 
-sendJson(res, 200, data);
+      sendJson(res, 200, data);
     } catch (err) {
       const match = err.message && err.message.match(/status:\s*(\d{3})/);
       const status = match ? Number(match[1]) : 500;

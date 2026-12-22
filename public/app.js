@@ -10,6 +10,7 @@ const statsEl = document.getElementById('stats');
 const searchForm = document.getElementById('searchForm');
 const searchInput = document.getElementById('searchInput');
 const resetBtn = document.getElementById('resetBtn');
+const exportCsvBtn = document.getElementById('exportCsvBtn');
 
 async function search(keyword) {
   statusEl.textContent = 'Memuat data negara\u2026';
@@ -92,6 +93,38 @@ async function loadStats() {
   }
 }
 
+async function exportCsv() {
+  const prevText = statusEl.textContent;
+  statusEl.textContent = 'Menyiapkan file CSV\u2026';
+
+  try {
+    const response = await fetch('/api/countries/export');
+    if (!response.ok) {
+      throw new Error(`status ${response.status}`);
+    }
+
+    const blob = await response.blob();
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = 'daftar-negara.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(downloadUrl);
+
+    statusEl.textContent = 'File daftar-negara.csv berhasil diunduh.';
+  } catch (error) {
+    statusEl.textContent = `Gagal mengunduh CSV: ${error.message}`;
+  } finally {
+    setTimeout(() => {
+      if (statusEl.textContent.startsWith('Menyiapkan file CSV') || statusEl.textContent.startsWith('File daftar-negara.csv')) {
+        statusEl.textContent = prevText;
+      }
+    }, 2500);
+  }
+}
+
 function render(countries) {
   resultsEl.innerHTML = countries.map(countryCard).join('');
 }
@@ -168,6 +201,10 @@ resetBtn.addEventListener('click', () => {
   searchInput.value = '';
   search('');
 });
+
+if (exportCsvBtn) {
+  exportCsvBtn.addEventListener('click', exportCsv);
+}
 
 resultsEl.addEventListener('error', (event) => {
   const img = event.target;
