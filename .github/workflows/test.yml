@@ -1,0 +1,34 @@
+name: CI - Test rest-countries-client
+
+# Trigger: saat push dan Pull Request ke branch main (sesuai instruksi tugas)
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Jalankan ESLint (cek syntax & style -> Test Case B)
+        run: npm run lint
+
+      - name: Jalankan semua test case (Jest)
+        run: npm test
+        env:
+          # API key diambil dari GitHub Secret, TIDAK pernah di-hardcode di kode/workflow
+          RESTCOUNTRIES_API_KEY: ${{ secrets.RESTCOUNTRIES_API_KEY }}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>rest-countries-client</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ledger">
+    <header class="ledger__head">
+      <span class="ledger__coords">6.98&deg;S 112.0&deg;E &mdash; Kediri</span>
+      <h1>Buku Besar Negara</h1>
+      <p class="ledger__sub">REST Client Sederhana &middot; sumber data: restcountries.com</p>
+    </header>
+
+    <form class="searchbar" id="searchForm">
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Ketik nama negara, mis. indonesia, japan, brazil"
+        autocomplete="off"
+      />
+      <button type="submit">Telusuri</button>
+      <button type="button" id="resetBtn" class="searchbar__ghost">Semua negara</button>
+    </form>
+
+    <p class="status" id="status">Memuat data negara&hellip;</p>
+
+    <main class="stamps" id="results"></main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
