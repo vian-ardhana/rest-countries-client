@@ -15,8 +15,9 @@ Tugas Besar &mdash; REST Client Sederhana untuk menampilkan data negara dari **O
 
 | Nama | Peran | NIM |
 |---|---|---|
-| _Vian Ardhana_ | Maintainer (Ketua Tim) | _2413030114_ |
-| _Satria Kharisma_ | Developer | _2413030_ |
+| _(isi nama)_ | Maintainer (Ketua Tim) | _(isi NIM)_ |
+| _(isi nama)_ | Developer | _(isi NIM)_ |
+| _(isi nama)_ | Developer | _(isi NIM)_ |
 
 ---
 
