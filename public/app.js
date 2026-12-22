@@ -45,16 +45,59 @@ function render(countries) {
   resultsEl.innerHTML = countries.map(countryCard).join('');
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => {
+    const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    };
+    return map[ch];
+  });
+}
+
+function createFlagFallback(emoji) {
+  const safeEmoji = emoji ? escapeHtml(emoji) : '';
+  const content = safeEmoji
+    ? `<text x="160" y="105" font-size="64" text-anchor="middle" dominant-baseline="middle">${safeEmoji}</text>`
+    : '<text x="160" y="100" font-size="15" font-family="sans-serif" fill="#6f6552" text-anchor="middle">Bendera tidak tersedia</text>';
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#ebe4d1"/><rect x="6" y="6" width="308" height="188" fill="none" stroke="#c8bfa6" stroke-width="2" stroke-dasharray="6 4"/>${content}</svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
 function countryCard(country) {
   const name = country.name?.common ?? 'Tidak diketahui';
   const capital = country.capital?.[0] ?? '-';
   const region = country.region ?? '-';
   const population = (country.population ?? 0).toLocaleString('id-ID');
-  const flag = country.flags?.png ?? '';
+  const flagPng = country.flags?.png ?? '';
+  const flagSvg = country.flags?.svg ?? '';
+  const flagEmoji = country.flags?.emoji ?? '';
+
+  let flagSrc = createFlagFallback(flagEmoji);
+  let fallbackStep = 'done';
+
+  if (flagPng) {
+    flagSrc = flagPng;
+    fallbackStep = 'png';
+  } else if (flagSvg) {
+    flagSrc = flagSvg;
+    fallbackStep = 'svg';
+  }
 
   return `
     <article class="stamp">
-      <img src="${flag}" alt="Bendera ${name}" loading="lazy" />
+      <img
+        src="${escapeHtml(flagSrc)}"
+        data-svg="${escapeHtml(flagSvg)}"
+        data-emoji="${escapeHtml(flagEmoji)}"
+        data-fallback-step="${fallbackStep}"
+        alt="Bendera ${escapeHtml(name)}"
+        loading="lazy"
+      />
       <h2>${name}</h2>
       <dl>
         <dt>Ibu kota</dt><dd>${capital}</dd>
@@ -74,5 +117,26 @@ resetBtn.addEventListener('click', () => {
   searchInput.value = '';
   search('');
 });
+
+resultsEl.addEventListener('error', (event) => {
+  const img = event.target;
+  if (!img || img.tagName !== 'IMG') {
+    return;
+  }
+
+  const step = img.dataset.fallbackStep;
+  const svgFallback = img.dataset.svg;
+
+  if (step === 'png' && svgFallback && svgFallback !== img.getAttribute('src')) {
+    img.dataset.fallbackStep = 'svg';
+    img.src = svgFallback;
+    return;
+  }
+
+  if (step !== 'done') {
+    img.dataset.fallbackStep = 'done';
+    img.src = createFlagFallback(img.dataset.emoji);
+  }
+}, true);
 
 search('');
