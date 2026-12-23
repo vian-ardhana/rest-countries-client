@@ -1,18 +1,127 @@
-# rest-countries-client
+# rest-countries-client (GeoExplorer)
 
-Tugas Besar &mdash; REST Client Sederhana untuk menampilkan data negara dari **Open Public API**
-[REST Countries](https://restcountries.com).
+Tugas Besar &mdash; REST Client berbasis **Node.js (JavaScript)** untuk menampilkan, menganalisis, dan mengekspor data negara dari **REST Countries API v5** ([REST Countries](https://restcountries.com)).
 
 ---
 
-## a. Nama Project dan Repository GitHub
+## Deskripsi Project
+
+`rest-countries-client` mengambil dan menampilkan data negara (nama, ibu kota, wilayah, populasi, bendera, dan informasi pendukung lainnya) dari endpoint **`https://api.restcountries.com/countries/v5`** (dengan batas katalog 100 negara pada `src/restClient.js`).
+
+Project terdiri dari tiga komponen utama:
+
+1. **CLI Client** (`src/index.js`, `src/restClient.js`, `src/config.js`) &mdash; dipakai untuk pengambilan data lewat terminal sekaligus menjadi basis pengujian otomatis.
+   ```bash
+   npm install
+   node src/index.js            # tampilkan daftar negara
+   node src/index.js indonesia  # cari negara berdasarkan nama
+   ```
+2. **Proxy Server Lokal** (`scripts/serve.js`) &mdash; melayani frontend dan endpoint internal `/api/` (termasuk `GET /api/countries/export`) di `http://localhost:5500` dengan *cache* memori agar `RESTCOUNTRIES_API_KEY` tetap aman di sisi server dan menghindari kendala CORS.
+3. **Halaman Web (GeoExplorer)** (`public/index.html`, `public/style.css`, `public/app.js`) &mdash; antarmuka web interaktif dengan fitur:
+   - Katalog hingga 100 negara dengan kartu negara (*lazy loading*), pencarian kata kunci, filter wilayah, dan *sorting* (`src/countryFilter.js`).
+   - **Ringkasan Statistik Global** (*Issue #7 / PR #9*, `feat/global-stats` &mdash; `src/statsCalculator.js`).
+   - **Ekspor Data ke CSV** (*Issue #8 / PR #10*, `feat/export-csv` &mdash; `src/csvExporter.js`, fungsi `countriesToCsv` berformat RFC 4180, proteksi *formula injection* Excel, *fallback* nilai kosong, dan tombol **Unduh CSV** di UI).
+
+Jalankan aplikasi web melalui server lokal (jangan membuka `public/index.html` langsung sebagai file lokal):
+```bash
+npm install
+npm run serve
+```
+Akses aplikasi di **`http://localhost:5500`**.
+
+### Mengenai API Key
+
+Akses ke REST Countries API v5 menggunakan API key yang dikelola melalui dashboard REST Countries dan dikirim pada header **`Authorization: Bearer <apiKey>`** di setiap request. Nilai key disimpan di `RESTCOUNTRIES_API_KEY` pada file `.env` lokal atau **GitHub Secret** dan **tidak pernah di-hardcode di kode maupun di-commit ke repositori**.
+
+Cara setup:
+1. Salin `.env.example` menjadi `.env`, lalu isi nilai `RESTCOUNTRIES_API_KEY` milik kelompok Anda.
+2. Di GitHub: **Settings &rarr; Secrets and variables &rarr; Actions &rarr; New repository secret**, beri nama `RESTCOUNTRIES_API_KEY`, lalu isi dengan nilai yang sama.
+
+---
+
+## Tampilan Antarmuka
+
+<!-- Tempel (Ctrl+V) screenshot tampilan utama GeoExplorer, statistik global, dan tombol Unduh CSV di sini -->
+
+---
+
+## Penjelasan Masing-masing Test Case
+
+Pengujian memakai **Jest** (testing framework JavaScript/Node.js) dan **ESLint** untuk pengecekan *syntax* dan gaya kode. Total saat ini terdapat **7 test suite (20 skenario pengujian)** di folder `tests/` &mdash; terdiri dari **12 pengujian wajib (A&ndash;E)** dan **8 *unit test* fitur tambahan (F&ndash;G)**:
+
+| # | Test Case | File | Jumlah Test | Yang Diuji |
+| :---: | :--- | :--- | :---: | :--- |
+| A | **File exist** | `a_fileExist.test.js` | 4 | Memastikan file inti project benar-benar tersedia. |
+| B | **Valid syntax** | `b_validSyntax.test.js` | 3 | Memastikan file JavaScript dapat di-parse tanpa `SyntaxError`. Dilengkapi `npm run lint` (ESLint) di CI. |
+| C | **API Key tidak boleh kosong** | `c_apiKey.test.js` | 3 | Memastikan aplikasi melempar error jika `RESTCOUNTRIES_API_KEY` kosong/tidak terdefinisi dan berhasil membacanya saat terisi. |
+| D | **Valid JSON response** | `d_validJsonResponse.test.js` | 1 | Memastikan respons dari REST Countries API berupa array JSON dengan struktur data yang sesuai. |
+| E | **Response Code harus 200** | `e_responseCode.test.js` | 1 | Memastikan REST Countries API merespons dengan HTTP status `200 OK`. |
+| F | **Global Stats Calculator** | `f_statsCalculator.test.js` | 4 | *Unit test* kalkulasi ringkasan statistik global pada `src/statsCalculator.js` (PR #9 / `feat/global-stats`). |
+| G | **CSV Exporter** | `g_csvExporter.test.js` | 4 | *Unit test* ekspor data ke CSV format RFC 4180, proteksi *formula injection*, dan *fallback* nilai kosong pada `src/csvExporter.js` (PR #10 / `feat/export-csv`). |
+
+Jalankan seluruh pengecekan:
+```bash
+npm install
+npm run lint   # cek syntax & style dengan ESLint
+npm test       # jalankan 7 test suite (20 test case) dengan Jest
+```
+
+> **Catatan:** Test D dan E merupakan *integration test* terhadap API asli (bukan mock), sehingga membutuhkan koneksi internet dan `RESTCOUNTRIES_API_KEY` yang valid di `.env` (lokal) atau GitHub Secrets (CI).
+
+---
+
+## Fitur Kolaborasi & Pull Request
+
+Pengembangan fitur tambahan dikerjakan secara terpisah menggunakan *branch* fitur dan digabungkan ke `main` melalui *Pull Request* yang diverifikasi oleh CI:
+
+- **PR #9 (`feat/global-stats` &mdash; Issue #7):** Penambahan modul kalkulasi ringkasan statistik global (`src/statsCalculator.js`), integrasi ke server & UI, serta *unit test* (`tests/f_statsCalculator.test.js`).
+- **PR #10 (`feat/export-csv` &mdash; Issue #8):** Penambahan modul ekspor CSV aman (`src/csvExporter.js`), endpoint `GET /api/countries/export` di `scripts/serve.js`, tombol **Unduh CSV** di `public/app.js`, serta *unit test* (`tests/g_csvExporter.test.js`).
+
+---
+
+## Struktur Project
+
+```text
+rest-countries-client/
+├── .github/workflows/
+│   └── test.yml                  # CI: lint + test otomatis pada push & PR ke main
+├── public/                       # antarmuka web (GeoExplorer)
+│   ├── index.html
+│   ├── style.css
+│   └── app.js                    # pemanggilan /api/, render kartu, statistik & Unduh CSV
+├── scripts/
+│   └── serve.js                  # proxy lokal, cache memori & endpoint /api/countries/export
+├── src/
+│   ├── config.js                 # baca & validasi RESTCOUNTRIES_API_KEY
+│   ├── restClient.js             # logika REST client ke REST Countries API v5
+│   ├── countryFilter.js          # logika filter wilayah & sorting
+│   ├── statsCalculator.js        # kalkulasi ringkasan statistik global
+│   ├── csvExporter.js            # konversi data ke CSV (RFC 4180 + anti formula injection)
+│   └── index.js                  # entry point CLI
+├── tests/
+│   ├── a_fileExist.test.js       # 4 test
+│   ├── b_validSyntax.test.js     # 3 test
+│   ├── c_apiKey.test.js          # 3 test
+│   ├── d_validJsonResponse.test.js # 1 test
+│   ├── e_responseCode.test.js    # 1 test
+│   ├── f_statsCalculator.test.js # 4 test
+│   └── g_csvExporter.test.js     # 4 test
+├── .env.example
+├── .eslintrc.json
+├── .gitignore
+├── package-lock.json
+├── package.json
+└── README.md
+```
+
+---
+
+## Nama Project dan Repository GitHub
 
 - **Nama project:** `rest-countries-client`
 - **Repository GitHub:** `https://github.com/vian-ardhana/rest-countries-client`
-  *(ganti dengan URL repository asli setelah di-push)*
 
 **Anggota Kelompok**
-
 
 | Nama Lengkap | NPM | GitHub | Peran |
 | :--- | :--- | :--- | :--- |
@@ -21,122 +130,9 @@ Tugas Besar &mdash; REST Client Sederhana untuk menampilkan data negara dari **O
 
 ---
 
-## b. Deskripsi Project
+## Kesimpulan
 
-`rest-countries-client` adalah REST Client sederhana berbasis **Node.js (JavaScript)** yang
-mengambil dan menampilkan data negara (nama, ibu kota, wilayah, populasi, bendera) dari API
-publik REST Countries (`https://restcountries.com/v3.1`).
-
-Project terdiri dari dua bagian:
-
-1. **CLI client** (`src/index.js`, `src/restClient.js`, `src/config.js`) &mdash; dipakai untuk
-   pengambilan data sekaligus menjadi target pengujian otomatis (unit & integration test).
-   Jalankan dengan:
-   ```bash
-   npm install
-   node src/index.js            # tampilkan 10 negara pertama
-   node src/index.js indonesia  # cari negara berdasarkan nama
-   ```
-2. **Halaman web** (`public/index.html`) &mdash; tampilan visual sederhana untuk mencari dan
-   melihat data negara di browser. Cukup buka file tersebut langsung di browser.
-
-### Mengenai API Key
-
-REST Countries API sebenarnya **gratis dan tidak mewajibkan API key**. Karena tugas ini
-mensyaratkan pengelolaan API key secara aman (poin "API Key tidak boleh kosong" dan
-"gunakan GitHub Secret"), project ini tetap mewajibkan sebuah `RESTCOUNTRIES_API_KEY`
-(disimpan di `.env` lokal / GitHub Secret, **tidak pernah di-hardcode di kode**) sebagai
-latihan pola pengelolaan credential yang aman dan dikirim sebagai header `X-Api-Key`
-pada setiap request.
-
-Cara setup:
-1. Salin `.env.example` menjadi `.env`, lalu isi nilai API key milik kelompok Anda.
-2. Di GitHub: **Settings &rarr; Secrets and variables &rarr; Actions &rarr; New repository
-   secret**, beri nama `RESTCOUNTRIES_API_KEY`, isi dengan nilai yang sama.
-
----
-
-## c. Penjelasan Masing-masing Test Case
-
-Pengujian memakai **Jest** (testing library untuk JavaScript/Node.js, setara PHPUnit di
-PHP) dan **ESLint** untuk pengecekan syntax/style. Total 5 test case, di `tests/`:
-
-| # | Test Case | File | Yang Diuji |
-|---|---|---|---|
-| A | **File exist** | `a_fileExist.test.js` | Memastikan file inti (`src/index.js`, `src/restClient.js`, `src/config.js`, `package.json`) benar-benar ada di project. |
-| B | **Valid syntax** | `b_validSyntax.test.js` | Memastikan setiap file JavaScript bisa di-parse tanpa `SyntaxError` (memakai `require` dan `vm.Script`). Dilengkapi `npm run lint` (ESLint) di CI. |
-| C | **API Key tidak boleh kosong** | `c_apiKey.test.js` | Memastikan aplikasi melempar error jika `RESTCOUNTRIES_API_KEY` kosong/tidak terdefinisi, dan berhasil membaca key jika terisi. |
-| D | **Valid JSON response** | `d_validJsonResponse.test.js` | Memastikan response dari REST Countries API berupa array JSON dengan struktur data yang benar (punya properti `name.common`, dst). |
-| E | **Response Code harus 200** | `e_responseCode.test.js` | Memastikan REST Countries API merespons dengan HTTP status `200 OK`. |
-
-Jalankan semua test:
-```bash
-npm install
-npm run lint   # cek syntax & style
-npm test       # jalankan 5 test case
-```
-
-> **Catatan:** Test D dan E butuh koneksi internet ke `restcountries.com` saat dijalankan
-> (bukan mock), karena memang dimaksudkan sebagai integration test terhadap API asli.
-
----
-
-## d. Kesimpulan
-
-- Project berhasil mengimplementasikan REST Client sederhana yang mengambil dan
-  menampilkan data negara dari Open Public API (REST Countries), baik lewat CLI
-  maupun halaman web.
-- Kelima test case (file exist, valid syntax, API key tidak boleh kosong, valid JSON
-  response, response code 200) berhasil diimplementasikan dan terverifikasi lolos
-  pada lingkungan dengan akses internet ke API tujuan.
-- Alur **GitHub Actions** (`.github/workflows/test.yml`) sudah disiapkan untuk berjalan
-  otomatis pada setiap `push` dan `pull request` ke branch `main`, menjalankan ESLint
-  lalu Jest, dengan API key diambil dari **GitHub Secret** (bukan hardcoded) &mdash;
-  sehingga credential tetap aman meski workflow bersifat publik/terbuka.
-- Pemisahan `config.js` (pengelolaan secret) dari `restClient.js` (logika HTTP) dan
-  `index.js` (presentasi/CLI) membuat kode lebih mudah diuji secara terisolasi per
-  test case.
-
----
-
-## Struktur Project
-
-```
-rest-countries-client/
-├── .github/workflows/test.yml   # CI: lint + test, trigger push & PR ke main
-├── public/                      # halaman web (tampilan data)
-│   ├── index.html
-│   ├── style.css
-│   └── app.js
-├── src/
-│   ├── config.js                # baca & validasi API key
-│   ├── restClient.js             # logika REST client ke restcountries.com
-│   └── index.js                  # entry point CLI
-├── tests/
-│   ├── a_fileExist.test.js
-│   ├── b_validSyntax.test.js
-│   ├── c_apiKey.test.js
-│   ├── d_validJsonResponse.test.js
-│   └── e_responseCode.test.js
-├── .env.example
-├── .eslintrc.json
-├── .gitignore
-├── package.json
-└── README.md
-```
-
-## Cara Push ke GitHub
-
-```bash
-cd rest-countries-client
-git init
-git add .
-git commit -m "Initial commit: rest-countries-client"
-git branch -M main
-git remote add origin https://github.com/<username>/rest-countries-client.git
-git push -u origin main
-```
-
-Setelah itu, tambahkan secret `RESTCOUNTRIES_API_KEY` di
-**Settings &rarr; Secrets and variables &rarr; Actions**, lalu buat Pull Request kecil
-(mis. ubah README) untuk memicu workflow dan memastikan semua test lolos di tab **Actions**.
+- Project berhasil mengimplementasikan REST Client dan antarmuka web **GeoExplorer** yang terintegrasi dengan **REST Countries API v5** melalui proxy lokal (`scripts/serve.js`) untuk menjaga keamanan API key serta mendukung fitur pencarian, filter, statistik global, dan ekspor CSV.
+- Seluruh **7 *test suite* (20 skenario pengujian)** &mdash; mencakup pengujian wajib (A&ndash;E) dan *unit test* fitur tambahan (F&ndash;G) &mdash; terverifikasi lolos pada pipeline otomatis.
+- Alur **GitHub Actions** (`.github/workflows/test.yml`) berjalan otomatis pada setiap `push` dan `pull request` ke branch `main` untuk menjalankan ESLint dan Jest menggunakan `RESTCOUNTRIES_API_KEY` dari **GitHub Secret**.
+- Pemisahan tanggung jawab antara konfigurasi (`config.js`), klien API (`restClient.js`), logika fitur (`countryFilter.js`, `statsCalculator.js`, `csvExporter.js`), server proxy (`scripts/serve.js`), dan antarmuka (`public/`) membuat setiap modul mudah diuji dan dikembangkan secara kolaboratif.
