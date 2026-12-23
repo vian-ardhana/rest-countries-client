@@ -41,7 +41,10 @@ Cara setup:
 
 ## Tampilan Antarmuka
 
-<!-- Tempel (Ctrl+V) screenshot tampilan utama GeoExplorer, statistik global, dan tombol Unduh CSV di sini -->
+<img width="1917" height="1096" alt="rest" src="https://github.com/user-attachments/assets/fa6c1c60-0b38-4a8d-bd25-914e6abe60fd" />
+<img width="1919" height="1083" alt="restt" src="https://github.com/user-attachments/assets/d72f01b2-bb9f-493c-975f-f1ec73b09df6" />
+
+
 
 ---
 
@@ -65,6 +68,8 @@ npm install
 npm run lint   # cek syntax & style dengan ESLint
 npm test       # jalankan 7 test suite (20 test case) dengan Jest
 ```
+<img width="614" height="336" alt="npm test" src="https://github.com/user-attachments/assets/a504554d-a96a-46ef-8395-d39a72fdbdaf" />
+
 
 > **Catatan:** Test D dan E merupakan *integration test* terhadap API asli (bukan mock), sehingga membutuhkan koneksi internet dan `RESTCOUNTRIES_API_KEY` yang valid di `.env` (lokal) atau GitHub Secrets (CI).
 
